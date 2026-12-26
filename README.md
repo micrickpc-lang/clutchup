@@ -1,53 +1,48 @@
 # ClutchUp
 
-ClutchUp is a Telegram Mini App for finding open gaming parties: pick a game, set intent, request to join, and play.
+A Telegram Mini App for finding teammates in CS2, VALORANT and Standoff 2. Players filter open parties by game mode, free slots and play style. A join request becomes a membership when the host accepts it.
 
-Supported games:
+## Preview the interface
 
-- CS2
-- VALORANT
-- Standoff 2
+Use Node.js 20 and npm. The development server includes sample players and parties, so you can review the interface without a Telegram bot or database.
 
-FACEIT is an optional CS2 integration used to import nickname, rank, avatar and statistics. It is not required to create a ClutchUp profile or use Valorant/Standoff 2.
-
-## Product flow
-
-`Telegram identity → generic profile → game profile → open parties → join request → accepted membership`
-
-The primary entities are `UserProfile`, `GameProfile`, `Party`, `PartyMember`, and `PartyRequest`. Legacy swipe/lobby endpoints remain temporarily available for older clients but the current frontend does not call them.
-
-## Architecture
-
-- `backend/`: FastAPI, async SQLAlchemy, PostgreSQL, Redis, Aiogram and Alembic.
-- `frontend/`: React 18, strict TypeScript, Vite and Telegram SDK.
-- `cloudflare-worker/`: allowlisted optional FACEIT proxy.
-- `docker-compose.yml`: PostgreSQL, Redis, backend and Nginx frontend.
-
-## Development
-
-```bash
+```sh
 cd frontend
 npm ci
+npm run dev -- --host 127.0.0.1
+```
+
+Open [the demo](http://127.0.0.1:5173/?demo=1). Switch games, open a party and request a place. Demo data is available only in the Vite development build.
+
+## Run the services
+
+The [Compose file](docker-compose.yml) defines PostgreSQL, Redis, the FastAPI backend and the web frontend. Copy [.env.example](.env.example) to `.env` and set the database and Redis URLs, bot credentials and frontend URL. Keep tokens out of the frontend environment.
+
+```sh
+docker compose up --build
+```
+
+FACEIT is optional for CS2. Configure the client ID, secret and callback URL together to enable profile import. The [Cloudflare Worker](cloudflare-worker) is an optional proxy. Party lifetime defaults to six hours and can be changed with `PARTY_TTL_HOURS`.
+
+## Development checks
+
+Run the following in `frontend/`.
+
+```sh
 npm run typecheck
 npm run lint
-npm run test
+npm test
 npm run build
 ```
 
-Use `?demo=1` with the Vite development server for local UI preview. Demo fixtures are enabled only when `import.meta.env.DEV` is true and are never substituted in production.
+For the backend, use a Python 3.11 virtual environment and a dedicated test database. The [CI workflow](.github/workflows) lists the required test variables and service versions.
 
-```bash
+```sh
 cd backend
-pip install -r requirements-dev.txt
-alembic upgrade head
+python -m pip install -r requirements-dev.txt
 ruff check .
-pytest -q
+ruff format --check .
+python -m pytest -q
 ```
 
-The migration `20260814_03_party_product.py` is additive. It creates the party-domain tables and backfills existing `User + CS2Profile` data into generic and CS2 game profiles. It intentionally does not drop legacy tables or production data. Test migrations on a database copy before production deployment.
-
-## Configuration
-
-Required core settings include PostgreSQL, Redis, Telegram bot credentials and `FRONTEND_URL`. FACEIT variables may be left empty. If FACEIT OAuth is enabled, client id, client secret, and redirect URI must be configured together.
-
-`PARTY_TTL_HOURS` controls the lifetime of a party signal and defaults to six hours.
+Before upgrading an existing deployment, test `alembic upgrade head` against a copy of the database. The party migration backfills game profiles from the earlier CS2 tables and retains legacy records.
