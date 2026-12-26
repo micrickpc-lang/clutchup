@@ -30,7 +30,6 @@ export function ConnectFaceit({ onConnected, error }: { onConnected: (profile: P
         return true;
       }
     } catch {
-      // A transient profile request must not create another OAuth session.
     }
     return false;
   }, [onConnected, stop]);

@@ -27,7 +27,6 @@ from services.rate_limit import rate_limit
 router = APIRouter(prefix="/faceit/oauth")
 logger = logging.getLogger(__name__)
 
-# Official FACEIT OIDC discovery: https://api.faceit.com/auth/v1/openid_configuration
 AUTHORIZE_URL = "https://accounts.faceit.com"
 OAUTH_API_ORIGIN = settings.faceit_proxy_url.rstrip("/") if settings.faceit_proxy_url else "https://api.faceit.com"
 TOKEN_URL = f"{OAUTH_API_ORIGIN}/auth/v1/oauth/token"
