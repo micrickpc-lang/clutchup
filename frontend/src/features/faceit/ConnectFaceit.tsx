@@ -6,14 +6,22 @@ import type { Profile } from "../../types/api";
 
 type State = "idle" | "opening" | "checking" | "connected";
 
-export function ConnectFaceit({ onConnected, error }: { onConnected: (profile: Profile) => void; error: (text: string) => void }) {
+export function ConnectFaceit({
+  onConnected,
+  error,
+}: {
+  onConnected: (profile: Profile) => void;
+  error: (text: string) => void;
+}) {
   const [state, setState] = useState<State>("idle");
   const timer = useRef<number>();
   const attempts = useRef(0);
   const active = useRef(true);
   const stateRef = useRef<State>("idle");
 
-  useEffect(() => { stateRef.current = state; }, [state]);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   const stop = useCallback(() => {
     window.clearInterval(timer.current);
@@ -29,20 +37,23 @@ export function ConnectFaceit({ onConnected, error }: { onConnected: (profile: P
         onConnected(profile);
         return true;
       }
+      return false;
     } catch {
+      return false;
     }
-    return false;
   }, [onConnected, stop]);
 
   const startPolling = useCallback(() => {
     window.clearInterval(timer.current);
     timer.current = window.setInterval(async () => {
-      if (!active.current || await check()) return;
+      if (!active.current || (await check())) return;
       attempts.current += 1;
       if (attempts.current >= 30) {
         stop();
         setState("idle");
-        error("Не удалось подтвердить подключение FACEIT. Вернитесь в приложение и попробуйте ещё раз.");
+        error(
+          "Не удалось подтвердить подключение FACEIT. Вернитесь в приложение и попробуйте ещё раз.",
+        );
       }
     }, 2_000);
   }, [check, error, stop]);
@@ -50,10 +61,18 @@ export function ConnectFaceit({ onConnected, error }: { onConnected: (profile: P
   useEffect(() => {
     active.current = true;
     const message = (event: MessageEvent) => {
-      if (event.origin === window.location.origin && event.data?.type === "clutchup-faceit-connected") void check();
+      if (
+        event.origin === window.location.origin &&
+        event.data?.type === "clutchup-faceit-connected"
+      )
+        void check();
     };
     const returned = () => {
-      if (document.visibilityState === "visible" && stateRef.current === "checking") void check();
+      if (
+        document.visibilityState === "visible" &&
+        stateRef.current === "checking"
+      )
+        void check();
     };
     window.addEventListener("message", message);
     window.addEventListener("focus", returned);
@@ -84,6 +103,34 @@ export function ConnectFaceit({ onConnected, error }: { onConnected: (profile: P
     }
   }
 
-  const label = state === "opening" ? "Открываем FACEIT…" : state === "checking" ? "Проверяем подключение…" : state === "connected" ? "FACEIT подключён" : "Войти через FACEIT";
-  return <section className="connect-page"><div className="faceit-logo">F</div><h1>Подключите FACEIT</h1><p>Войдите через официальный сайт FACEIT. Никнейм, аватар, ELO и доступная статистика загрузятся автоматически.</p><button className="button faceit" disabled={state !== "idle"} onClick={connect}><Link2 />{label}</button><small><ShieldCheck />Пароль остаётся на accounts.faceit.com</small></section>;
+  const label =
+    state === "opening"
+      ? "Открываем FACEIT…"
+      : state === "checking"
+        ? "Проверяем подключение…"
+        : state === "connected"
+          ? "FACEIT подключён"
+          : "Войти через FACEIT";
+  return (
+    <section className="connect-page">
+      <div className="faceit-logo">F</div>
+      <h1>Подключите FACEIT</h1>
+      <p>
+        Войдите через официальный сайт FACEIT. Никнейм, аватар, ELO и доступная
+        статистика загрузятся автоматически.
+      </p>
+      <button
+        className="button faceit"
+        disabled={state !== "idle"}
+        onClick={connect}
+      >
+        <Link2 />
+        {label}
+      </button>
+      <small>
+        <ShieldCheck />
+        Пароль остаётся на accounts.faceit.com
+      </small>
+    </section>
+  );
 }
