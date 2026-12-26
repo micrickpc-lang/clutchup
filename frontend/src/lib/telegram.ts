@@ -19,7 +19,7 @@ export function initializeTelegram(): void {
       swipeBehavior.disableVertical();
     }
   } catch {
-    /* Browser preview is supported for UI development. */
+    return;
   }
 }
 
