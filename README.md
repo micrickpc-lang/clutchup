@@ -16,7 +16,7 @@ Open [the demo](http://127.0.0.1:5173/?demo=1). Switch games, open a party and r
 
 ## Run the services
 
-The [Compose file](docker-compose.yml) defines PostgreSQL, Redis, the FastAPI backend and the web frontend. Copy [.env.example](.env.example) to `.env` and set the database and Redis URLs, bot credentials and frontend URL. Keep tokens out of the frontend environment.
+The [Compose file](docker-compose.yml) defines PostgreSQL, Redis, the FastAPI backend and the web frontend. Copy [.env.example](.env.example) to `.env` and set `POSTGRES_PASSWORD`, `BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` and `FRONTEND_URL`. Compose assembles the database and Redis URLs. Keep tokens out of the frontend environment.
 
 ```sh
 docker compose up --build
